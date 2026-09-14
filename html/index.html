@@ -856,6 +856,19 @@
                                let lastChild = document.body.children[document.body.children.length - 1];
                                 document.body.removeChild(lastChild);
                             }, { once: true });
+                            if (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) {
+                                var btn = document.createElement("BUTTON")
+                                btn.classList.add("float-button") 
+                                btn.classList.add("btn-back")
+                                btn.textContent = '⌫'
+                                btn.addEventListener("click", (e) => {
+                                     e.stopPropagation();
+                                     //goBack()
+                                     let lastChild = document.body.children[document.body.children.length - 1];
+                                     document.body.removeChild(lastChild);
+                                })
+                                infoDiv.appendChild(btn)
+                            }
                             document.body.appendChild(infoDiv)
                         }
                     } else {
