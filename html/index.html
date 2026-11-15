@@ -726,7 +726,7 @@
                         const el = document.querySelector('.file:hover');
                         if (el) {
                             if (el.classList.contains('selectedd')) {
-                                if (confirm(`Would you like download ${fileEntry.name}`)) {
+                                if (confirm(`Would you like to download ${fileEntry.name}`)) {
                                     const link = document.createElement("a");
                                     link.href = `${UPL_URL}/simdown/${dir}${SEP}${fileEntry.name}`;
                                     link.download = fileEntry.name;
@@ -738,7 +738,7 @@
                     } else {
                         event.target.classList.toggle('selectedd')
                         if(event.target.classList.contains('selectedd')) {
-                            if (confirm(`Would you like download ${fileEntry.name}`)) {
+                            if (confirm(`Would you like to download ${fileEntry.name}`)) {
                                 const link = document.createElement("a");
                                 link.href = `${UPL_URL}/simdown/${dir}${SEP}${fileEntry.name}`;
                                 link.download = fileEntry.name;
