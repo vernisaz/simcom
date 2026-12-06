@@ -962,6 +962,10 @@
                                 wsktSend(JSON.stringify({op:'info', src:document.getElementById(`${actPanel}-dir`).value, panel:actPanel, file:fileName}))
                             })
                             div.focus()
+                        } else if (fileExt == 'MD') {
+                            const dir = document.getElementById(`${actPanel}-dir`).value
+                            const port = location.port == ''?'':`:${location.port}`
+                            window.open(`${location.protocol}//${location.hostname}${port}/rustcgi/showmd?src=${encodeURIComponent(dir)}${SEP}${encodeURIComponent(fileName)}`, "_blank");
                         } else
                             wsktSend(JSON.stringify({op:'show', src:document.getElementById(`${actPanel}-dir`).value, panel:actPanel, file:fileName}))
                         document.title = fileName
