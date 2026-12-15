@@ -1,9 +1,12 @@
 project  =rustcom
 main=rust${~/~}commander
 common =..${~/~}simscript${~/~}comm-build.7b:file
+common_test =..${~/~}simscript${~/~}comm-test.7b:file
 crate_dir=..${~/~}crates
 doc_dir=..${~/~}docs
 comp opts=[]
+test file=rust${~/~}disk_util
+
 show_exif=true
 
 version=1.22
@@ -102,4 +105,4 @@ target package {
 	This directory is intentionally empty) 
 }
 #
-include(common);
+include(common_test);include(common);

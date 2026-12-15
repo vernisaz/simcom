@@ -6,6 +6,8 @@ extern crate simjson;
 extern crate simtime;
 extern crate simweb;
 extern crate simzip;
+
+mod disk_util;
 use crate::simcfg::get_config_root;
 use simjson::{
     JsonData::{self, Arr, Bool, Data, Num, Text},
@@ -27,7 +29,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 #[cfg(feature = "exif")]
-use std::{fs::File,io::BufReader};
+use std::{fs::File, io::BufReader};
 
 macro_rules! message {
     ($arg1:ident, $($arg:tt)*) => (
@@ -158,8 +160,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                             Ok(dir_contents) => {
                                 message!(
                                     send,
-                                    r#"{{"panel":"{panel}", "dir":[{dir_contents}], "path":"{}"}}"#,
-                                    json_encode(dir)
+                                    r#"{{"panel":"{panel}", "dir":[{dir_contents}], "path":"{}", "size":{}}}"#,
+                                    json_encode(dir),
+                                    disk_util::dir_size(&PathBuf::from(dir))?
                                 );
                                 //
                             }
