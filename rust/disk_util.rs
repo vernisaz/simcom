@@ -1,14 +1,10 @@
-use std::{fs, io, os::windows::ffi::OsStrExt, path::Path};
+use std::{fs, io,  path::Path};
 
-#[link(name = "Kernel32")]
-unsafe extern "system" {
-    unsafe fn GetDiskFreeSpaceExW(
-        lpDirectoryName: *const u16,
-        lpFreeBytesAvailableToCaller: *mut u64,
-        lpTotalNumberOfBytes: *mut u64,
-        lpTotalNumberOfFreeBytes: *mut u64,
-    ) -> i32;
-}
+#[cfg(target_os = "windows")]
+#[path = "../../simincmod/disk_space_win.rs"]
+mod windows;
+#[cfg(target_os = "windows")]
+use crate::disk_util::windows::drive_space;
 
 pub fn dir_size(path: &Path) -> io::Result<u64> {
     let mut total = 0;
@@ -25,27 +21,6 @@ pub fn dir_size(path: &Path) -> io::Result<u64> {
     }
 
     Ok(total)
-}
-#[cfg(target_os = "windows")]
-pub fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
-    let mut wide: Vec<u16> = path
-        .as_os_str()
-        .encode_wide()
-        .chain(std::iter::once(0))
-        .collect();
-
-    let mut available = 0u64;
-    let mut total = 0u64;
-    let mut free = 0u64;
-
-    let result =
-        unsafe { GetDiskFreeSpaceExW(wide.as_mut_ptr(), &mut available, &mut total, &mut free) };
-
-    if result == 0 {
-        return Err(io::Error::last_os_error());
-    }
-
-    Ok((total, free, total - free))
 }
 
 fn main() -> io::Result<()> {
