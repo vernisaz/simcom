@@ -5,6 +5,50 @@ use std::{fs, io,  path::Path};
 mod windows;
 #[cfg(target_os = "windows")]
 use crate::disk_util::windows::drive_space;
+#[cfg(target_os = "linux")]
+use std::os::raw::{c_char, c_int};
+#[cfg(target_os = "linux")]
+#[repr(C)]
+#[derive(Default)]
+struct Statvfs {
+    f_bsize: u64,
+    f_frsize: u64,
+    f_blocks: u64,
+    f_bfree: u64,
+    f_bavail: u64,
+    f_files: u64,
+    f_ffree: u64,
+    f_favail: u64,
+    f_fsid: u64,
+    f_flag: u64,
+    f_namemax: u64,
+    __f_spare: [i32; 6],
+}
+
+#[cfg(target_os = "linux")]
+unsafe extern "C" {
+    fn statvfs(path: *const c_char, buf: *mut Statvfs) -> c_int;
+}
+
+#[cfg(target_os = "linux")]
+use std::ffi::CString;
+#[cfg(target_os = "linux")]
+fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
+
+    let path = CString::new(path.to_str().ok_or(io::Error::other("invalid path"))?)?;
+
+    let mut stat = Statvfs::default();
+
+    let rc = unsafe { statvfs(path.as_ptr(), &mut stat) };
+    if rc != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+
+    let total = stat.f_blocks * stat.f_frsize;
+    let free = stat.f_bavail * stat.f_frsize;
+
+    Ok((total, free, total - free))
+}
 
 pub fn dir_size(path: &Path) -> io::Result<u64> {
     let mut total = 0;
