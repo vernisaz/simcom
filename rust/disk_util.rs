@@ -1,4 +1,4 @@
-use std::{fs, io,  path::Path};
+use std::{fs, io, path::Path};
 
 #[cfg(target_os = "windows")]
 #[path = "../../simincmod/disk_space_win.rs"]
@@ -33,8 +33,7 @@ unsafe extern "C" {
 #[cfg(target_os = "linux")]
 use std::ffi::CString;
 #[cfg(target_os = "linux")]
-fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
-
+pub fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
     let path = CString::new(path.to_str().ok_or(io::Error::other("invalid path"))?)?;
 
     let mut stat = Statvfs::default();
@@ -83,7 +82,7 @@ fn main() -> io::Result<()> {
     Ok(())
 }
 
-fn human(bytes: u64) -> String {
+pub fn human(bytes: u64) -> String {
     const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
 
     let mut size = bytes as f64;

@@ -8,6 +8,7 @@ extern crate simweb;
 extern crate simzip;
 
 mod disk_util;
+use crate::disk_util::human;
 use crate::simcfg::get_config_root;
 use simjson::{
     JsonData::{self, Arr, Bool, Data, Num, Text},
@@ -160,9 +161,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                             Ok(dir_contents) => {
                                 message!(
                                     send,
-                                    r#"{{"panel":"{panel}", "dir":[{dir_contents}], "path":"{}", "size":{}}}"#,
+                                    r#"{{"panel":"{panel}", "dir":[{dir_contents}], "path":"{}"}}"#,
                                     json_encode(dir),
-                                    disk_util::dir_size(&PathBuf::from(dir))?
                                 );
                                 //
                             }
@@ -575,6 +575,22 @@ fn main() -> Result<(), Box<dyn Error>> {
                                 );
                             }
                         }
+                    }
+                    "disk" => {
+                        eprintln!("disk");
+                        let Some(Text(dir)) = json.get("dir") else {
+                            continue;
+                        };
+                        let dir = PathBuf::from(dir);
+                        let (space, free, _used) = disk_util::drive_space(&dir)?;
+                        eprintln!("dir: {dir:?}");
+                        message!(
+                            send,
+                            r#"{{"panel":"info", "message":"Current: {},  Free: {}, Total: {}"}}"#,
+                            human(disk_util::dir_size(&PathBuf::from(&dir))?),
+                            human(free),
+                            human(space)
+                        );
                     }
                     "search" => {
                         let Some(Text(dir)) = json.get("dir") else {

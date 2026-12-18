@@ -9,7 +9,7 @@ test file=rust${~/~}disk_util
 
 show_exif=true
 
-version=1.22
+version=1.23
 simhttp proj=..${~/~}simhttp
 simupload proj=..${~/~}simupload
 

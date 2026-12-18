@@ -401,7 +401,7 @@
     <button onclick="handleFunction('F7',event)">F7 Mkdir</button>
     <button onclick="handleFunction('F8')">F8 Delete</button>
     <button onclick="handleFunction('F9',event)">F9 Upload</button>
-    <button onclick="handleFunction('F10')">F10 Zip</button>
+    <button onclick="handleFunction('F10',event)">F10 Zip</button>
   </footer>
   </div>
     <dialog >
@@ -915,6 +915,10 @@
         const files = getSelected(srcPanel)
         switch (key) {
             case 'F10': 
+                if (e && (e.shiftKey || e.altKey)) { // disk info
+                   wsktSend(JSON.stringify({op:'disk', "panel":"center", dir:srcPanel=='left'?dirInputLeft.value:dirInputRight.value}))
+                   return
+                }
                 if (files.length == 0) {
                     break
                 }
@@ -1506,6 +1510,7 @@
         '<p>F10 - zip selected file(s)</p>' +
         '<p>Shift+F7 - search</p>' +
         '<p>Alt+F9 - open a terminal</p>' +
+        '<p>Shift+F10 - disk info</p>' +
         '<p>Esc - exit view, help or edit screen</p>' +
         '<p>Numpad * - invert selection</p>' +
         '<p>Numpad / - clear selection</p>' +
