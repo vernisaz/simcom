@@ -66,6 +66,8 @@ pub fn dir_size(path: &Path) -> io::Result<u64> {
     Ok(total)
 }
 
+#[cfg(test)]
+#[test]
 fn main() -> io::Result<()> {
     let current_dir = std::env::current_dir()?;
 
