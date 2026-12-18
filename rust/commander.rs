@@ -31,6 +31,8 @@ use std::{
 };
 #[cfg(feature = "exif")]
 use std::{fs::File, io::BufReader};
+#[cfg(target_os = "windows")]
+use crate::disk_util::windows::drive_space;
 
 macro_rules! message {
     ($arg1:ident, $($arg:tt)*) => (
@@ -582,7 +584,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                             continue;
                         };
                         let dir = PathBuf::from(dir);
-                        let (space, free, _used) = disk_util::drive_space(&dir)?;
+                        let (space, free, _used) = drive_space(&dir)?;
                         eprintln!("dir: {dir:?}");
                         message!(
                             send,
