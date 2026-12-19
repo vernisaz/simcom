@@ -102,7 +102,7 @@ fn main() -> io::Result<()> {
 }
 
 pub fn human(bytes: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
+    const UNITS: [&str; 11] = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB", "RB", "QB"];
 
     let mut size = bytes as f64;
     let mut unit = 0;
