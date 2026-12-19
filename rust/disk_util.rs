@@ -3,6 +3,8 @@ use std::{fs, io, path::Path};
 #[cfg(target_os = "windows")]
 #[path = "../../simincmod/disk_space_win.rs"]
 pub mod windows;
+#[cfg(target_os = "windows")]
+use crate::windows::drive_space;
 
 #[cfg(any(unix, target_os = "redox"))]
 use std::os::raw::{c_char, c_int};
