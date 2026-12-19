@@ -33,6 +33,8 @@ use std::{
 use std::{fs::File, io::BufReader};
 #[cfg(target_os = "windows")]
 use crate::disk_util::windows::drive_space;
+#[cfg(any(unix, target_os = "redox"))]
+use crate::disk_util::drive_space;
 
 macro_rules! message {
     ($arg1:ident, $($arg:tt)*) => (
