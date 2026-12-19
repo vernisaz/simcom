@@ -4,7 +4,7 @@ use std::{fs, io, path::Path};
 #[path = "../../simincmod/disk_space_win.rs"]
 pub mod windows;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(unix, target_os = "redox"))]
 use std::os::raw::{c_char, c_int};
 #[cfg(target_os = "linux")]
 #[repr(C)]
@@ -23,15 +23,31 @@ struct Statvfs {
     f_namemax: u64,
     __f_spare: [i32; 6],
 }
+#[cfg(target_os = "macos")]
+#[repr(C)]
+#[derive(Default)]
+pub struct Statvfs {
+        pub f_bsize: u64,
+        pub f_frsize: u64,
+        pub f_blocks: u32,
+        pub f_bfree: u32,
+        pub f_bavail: u32,
+        pub f_files: u32,
+        pub f_ffree: u32,
+        pub f_favail: u32,
+        pub f_fsid: u64,
+        pub f_flag: u64,
+        pub f_namemax: u64,
+    }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(unix, target_os = "redox"))]
 unsafe extern "C" {
     fn statvfs(path: *const c_char, buf: *mut Statvfs) -> c_int;
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(unix, target_os = "redox"))]
 use std::ffi::CString;
-#[cfg(target_os = "linux")]
+#[cfg(any(unix, target_os = "redox"))]
 pub fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
     let path = CString::new(path.to_str().ok_or(io::Error::other("invalid path"))?)?;
 
@@ -42,8 +58,8 @@ pub fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
         return Err(std::io::Error::last_os_error());
     }
 
-    let total = stat.f_blocks * stat.f_frsize;
-    let free = stat.f_bavail * stat.f_frsize;
+    let total = stat.f_blocks as u64 * stat.f_frsize as u64;
+    let free = stat.f_bavail as u64 * stat.f_frsize as u64;
 
     Ok((total, free, total - free))
 }
