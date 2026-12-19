@@ -46,6 +46,14 @@ if {
 	}
 }
 
+test_m=test:prop
+if {
+	eq(test_m,true) then {display(test)
+		array(--test)
+		assign(test opts, ~~)
+	}
+}
+
 target kill {
 	dependency{true}
 	display( ps aux | grep ./bin/simhttp | awk {'print$2'} | xargs kill >/dev/null 2>&1)

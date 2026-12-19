@@ -84,7 +84,6 @@ pub fn dir_size(path: &Path) -> io::Result<u64> {
 }
 
 #[cfg(test)]
-#[test]
 fn main() -> io::Result<()> {
     let current_dir = std::env::current_dir()?;
 
@@ -113,4 +112,9 @@ pub fn human(bytes: u64) -> String {
     }
 
     format!("{:.2} {}", size, UNITS[unit])
+}
+
+#[test]
+fn test_big() {
+    assert_eq!(human(42_284_267_635_382_525), "37.56 PB")
 }
