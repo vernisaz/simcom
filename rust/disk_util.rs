@@ -57,8 +57,10 @@ pub fn drive_space(path: &Path) -> io::Result<(u64, u64, u64)> {
     if rc != 0 {
         return Err(std::io::Error::last_os_error());
     }
-
+    
+    #[allow(clippy::unnecessary_cast)]
     let total = stat.f_blocks as u64 * stat.f_frsize as u64;
+    #[allow(clippy::unnecessary_cast)]
     let free = stat.f_bavail as u64 * stat.f_frsize as u64;
 
     Ok((total, free, total - free))
